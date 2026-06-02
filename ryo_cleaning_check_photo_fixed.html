@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寮清掃チェックリスト</title>
+  <style>
+    :root{
+      --pink:#f8a9c8;
+      --deep:#d85f91;
+      --light:#fff4f8;
+      --white:#ffffff;
+      --text:#4a3b43;
+      --line:#f4c9da;
+      --warn:#fff0cc;
+      --ok:#e9fff1;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background:linear-gradient(180deg,#fff5fa 0%,#ffffff 70%);
+      color:var(--text);
+      line-height:1.6;
+    }
+    header{
+      padding:28px 18px 20px;
+      text-align:center;
+      background:linear-gradient(135deg,#ffd6e7,#fff7fb);
+      border-bottom:3px solid #ffd1e3;
+    }
+    h1{margin:0;font-size:28px;color:var(--deep);letter-spacing:.04em}
+    .subtitle{margin-top:8px;font-size:14px;color:#8a6274}
+    main{max-width:920px;margin:0 auto;padding:16px}
+    .card{
+      background:var(--white);
+      border:1.5px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 8px 22px rgba(216,95,145,.10);
+      padding:16px;
+      margin:14px 0;
+    }
+    h2{font-size:20px;margin:0 0 12px;color:var(--deep);border-bottom:2px dashed #ffd3e4;padding-bottom:7px}
+    h3{font-size:16px;margin:14px 0 8px;color:#b84f7a}
+    .top-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    label.small{display:block;font-size:13px;color:#8a6274;margin-bottom:3px}
+    input[type="text"], input[type="date"], textarea, select{
+      width:100%;border:1.5px solid #f2bfd3;border-radius:12px;padding:10px;background:#fffafd;color:var(--text);font-size:15px;
+    }
+    textarea{min-height:82px;resize:vertical}
+    .progress-wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .progress-bar{height:18px;background:#ffe4ef;border-radius:999px;overflow:hidden;flex:1;min-width:160px;border:1px solid #ffd0e2}
+    .progress{height:100%;width:0%;background:linear-gradient(90deg,#ff9cc2,#d85f91);transition:.25s}
+    .percent{font-weight:700;color:var(--deep);font-size:18px}
+    .check-item{
+      display:flex;gap:10px;align-items:flex-start;
+      padding:10px 8px;border-bottom:1px solid #fde0eb;
+    }
+    .check-item:last-child{border-bottom:none}
+    .check-item input[type="checkbox"]{width:21px;height:21px;accent-color:var(--deep);margin-top:2px;flex:0 0 auto}
+    .check-text{flex:1}
+    .check-title{font-weight:700}
+    .hint{font-size:12px;color:#8a6274;margin-top:2px}
+    .important{background:var(--warn);border-radius:10px;padding:8px;margin:8px 0;font-size:13px}
+    .done-note{background:var(--ok);border-radius:10px;padding:8px;margin-top:8px;font-size:13px}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button{
+      border:0;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;
+      background:var(--deep);color:white;box-shadow:0 4px 10px rgba(216,95,145,.22);
+    }
+    button.secondary{background:#fff;color:var(--deep);border:1.5px solid #f2bfd3;box-shadow:none}
+    button.danger{background:#a85a6f}
+    .add-row{display:flex;gap:8px;flex-wrap:wrap}
+    .add-row input{flex:1;min-width:200px}
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .mini{background:#fff8fb;border:1px solid #ffd7e6;border-radius:14px;padding:12px;text-align:center}
+    .mini strong{display:block;color:var(--deep);font-size:22px}
+    footer{text-align:center;color:#9b7385;font-size:12px;padding:24px}
+
+    .photo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+    .photo-label{display:inline-block;border-radius:999px;padding:10px 14px;font-weight:700;background:var(--deep);color:white;box-shadow:0 4px 10px rgba(216,95,145,.22);cursor:pointer}
+    .photo-label input{display:none}
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+    .photo-card{border:1px solid #ffd7e6;background:#fff8fb;border-radius:14px;padding:8px}
+    .photo-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid #ffd7e6}
+    .photo-card textarea{min-height:50px;font-size:12px;margin-top:6px;padding:7px;border-radius:10px}
+    .photo-card button{width:100%;margin-top:6px;padding:7px 9px;font-size:12px;background:#a85a6f}
+    .photo-note{font-size:12px;color:#8a6274;margin-top:6px}
+    @media print{
+      body{background:white}.btns,.add-row,.photo-actions,.photo-card button{display:none}header{background:white}.card{box-shadow:none;break-inside:avoid}input,textarea,select{border:1px solid #ccc;background:white}.progress{background:#999}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>寮清掃チェックリスト🎀</h1>
+    <div class="subtitle">誰が清掃しても同じ品質にするための、退室後・入室前チェックサイト</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>基本情報</h2>
+      <div class="top-grid">
+        <div><label class="small">清掃日</label><input type="date" id="date"></div>
+        <div><label class="small">部屋番号</label><input type="text" id="room" placeholder="例：302号室"></div>
+        <div><label class="small">清掃担当者</label><input type="text" id="staff" placeholder="担当者名"></div>
+        <div><label class="small">清掃区分</label><select id="type"><option>退室後清掃</option><option>入室前確認</option><option>定期清掃</option><option>トラブル後清掃</option></select></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>完了率</h2>
+      <div class="progress-wrap"><div class="progress-bar"><div class="progress" id="progress"></div></div><div class="percent" id="percent">0%</div></div>
+      <div class="done-note" id="doneMessage">チェックを進めると完了率が表示されます。</div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>① ゴミ・忘れ物・退室確認</h2>
+      <div class="important">最初に残置物・貴重品・危険物がないか確認。見つけた場合は勝手に処分せず報告。</div>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ゴミ箱が空になっている</div><div class="hint">部屋・浴室・トイレ周りのゴミ箱も確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ゴミ袋を新しいものに交換した</div><div class="hint">予備袋の有無も確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">部屋全体にゴミが残っていない</div><div class="hint">机の下・棚・窓際・ベッド横まで確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">忘れ物がない</div><div class="hint">充電器・化粧品・服・アクセサリー・書類など</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">鍵の返却・回収確認</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>② 冷蔵庫・キッチン周り</h2>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">冷蔵庫の中に私物・食品が残っていない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">冷蔵庫内を拭き上げた</div><div class="hint">棚・ドアポケット・パッキン部分も確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">冷凍庫内を確認した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">異臭・液漏れ・汚れがない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">電子レンジ・ポット等の汚れ確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">シンク・排水口の汚れ確認</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>③ 床・室内・ベッド周り</h2>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">床に掃除機をかけた</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">床を拭き上げた</div><div class="hint">ベタつき・ホコリ・水滴がない状態</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">床に髪の毛が落ちていない</div><div class="hint">部屋の角・洗面所前・ベッド横は特に確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ベッド下にゴミ・忘れ物がない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">シーツ・タオル類を回収または交換した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">テーブル・棚・窓際を拭いた</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">鏡が綺麗になっている</div><div class="hint">水垢・指紋・化粧汚れを確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">壁・ドア・取っ手の目立つ汚れを確認</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>④ 浴室・洗面所</h2>
+      <div class="important">水回りは清掃漏れが目立ちやすい場所。ヌメリ・髪の毛・水垢を重点確認。</div>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">浴槽を清掃した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">浴室の壁・床を清掃した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">蛇口・シャワーヘッドを拭いた</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">排水口の髪の毛・ゴミを取った</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ヌメリが残っていない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">カビ・黒ずみを確認した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">浴室ゴミ箱が空になっている</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">洗面台・鏡・蛇口周りを拭いた</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ボディソープ残量確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">シャンプー・コンディショナー残量確認</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>⑤ トイレ</h2>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">便座を清掃した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">便器内を清掃した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">トイレ床を拭いた</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">トイレ周りに臭い・汚れがない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">トイレットペーパーを補充した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">トイレットペーパー三角折り確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">サニタリーボックス確認</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>⑥ 洗濯設備・備品</h2>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">洗濯機の稼働状況確認</div><div class="hint">電源・異音・水漏れ・中の忘れ物</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">乾燥機の稼働状況確認</div><div class="hint">フィルター・中の忘れ物・異臭</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">洗濯カゴに未洗濯物がない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">アメニティを補充した</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ドライヤーがある・使用できる</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">リモコンがある・電池切れしていない</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ハンガー・備品の数を確認した</div></div></label>
+      </div>
+    </section>
+
+    <section class="card checklist-section">
+      <h2>⑦ 設備・安全確認</h2>
+      <div class="list">
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">Wi-Fi接続確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">照明が問題なく点く</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">エアコンが作動する・退室時OFF</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">窓の施錠確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">ドアの施錠確認</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">破損・汚損・異臭があれば報告</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">清掃後の写真を撮影した</div><div class="hint">部屋全体・水回り・冷蔵庫内・床など</div></div></label>
+        <label class="check-item"><input type="checkbox"><div class="check-text"><div class="check-title">清掃完了報告をした</div></div></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>追加チェック項目</h2>
+      <div class="add-row"><input type="text" id="newItem" placeholder="例：カーテンの汚れ確認"><button onclick="addItem()">追加</button></div>
+      <div class="list" id="customList"></div>
+    </section>
+
+
+    <section class="card">
+      <h2>写真記録</h2>
+      <div class="important">清掃後の状態をその場で撮影して残せます。おすすめ：部屋全体・床・ベッド下・冷蔵庫内・浴室・排水口・トイレ・洗濯機まわり。</div>
+      <div class="photo-actions">
+        <label class="photo-label">写真を撮って追加
+          <input type="file" id="photoInput" accept="image/*" capture="environment" multiple>
+        </label>
+        
+        <button class="danger" onclick="clearPhotos()">写真を全部削除</button>
+      </div>
+      <div class="photo-note">※写真はこの端末のブラウザ内に保存されます。枚数が多いと保存容量の関係で保存できない場合があります。</div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>メモ・報告事項</h2>
+      <textarea id="memo" placeholder="破損、汚れ、補充不足、忘れ物、上司への報告内容など"></textarea>
+      <div class="btns">
+        <button onclick="window.print()">PDF印刷</button>
+        <button class="secondary" onclick="saveData()">保存</button>
+        <button class="secondary" onclick="loadData()">保存内容を読み込み</button>
+        <button class="danger" onclick="resetChecks()">チェックをリセット</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>寮清掃チェックリスト｜清掃漏れ防止・報告用</footer>
+
+  <script>
+    const storageKey = 'ryoCleaningChecklist_v1';
+
+    function allChecks(){ return Array.from(document.querySelectorAll('input[type="checkbox"]')); }
+
+    function updateProgress(){
+      const checks = allChecks();
+      const done = checks.filter(c => c.checked).length;
+      const total = checks.length;
+      const pct = total ? Math.round(done / total * 100) : 0;
+      document.getElementById('progress').style.width = pct + '%';
+      document.getElementById('percent').textContent = pct + '%';
+      const msg = document.getElementById('doneMessage');
+      if(pct === 100) msg.textContent = '全項目完了です。最終写真・報告も忘れずに確認してください。';
+      else if(pct >= 80) msg.textContent = 'あと少しです。水回り・忘れ物・施錠の最終確認をしてください。';
+      else msg.textContent = `現在 ${done} / ${total} 項目完了です。`;
+      saveData(false);
+    }
+
+    function addItem(text){
+      const input = document.getElementById('newItem');
+      const value = text || input.value.trim();
+      if(!value) return;
+      const label = document.createElement('label');
+      label.className = 'check-item custom';
+      label.innerHTML = `<input type="checkbox"><div class="check-text"><div class="check-title"></div></div>`;
+      label.querySelector('.check-title').textContent = value;
+      label.querySelector('input').addEventListener('change', updateProgress);
+      document.getElementById('customList').appendChild(label);
+      if(input) input.value = '';
+      updateProgress();
+    }
+
+    function saveData(showAlert=true){
+      const data = {
+        date: document.getElementById('date').value,
+        room: document.getElementById('room').value,
+        staff: document.getElementById('staff').value,
+        type: document.getElementById('type').value,
+        memo: document.getElementById('memo').value,
+        checks: allChecks().map(c => c.checked),
+        custom: Array.from(document.querySelectorAll('#customList .check-title')).map(el => el.textContent),
+        photos: getPhotos()
+      };
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      if(showAlert) alert('保存しました');
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(storageKey);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      document.getElementById('date').value = data.date || '';
+      document.getElementById('room').value = data.room || '';
+      document.getElementById('staff').value = data.staff || '';
+      document.getElementById('type').value = data.type || '退室後清掃';
+      document.getElementById('memo').value = data.memo || '';
+      document.getElementById('customList').innerHTML = '';
+      (data.custom || []).forEach(t => addItem(t));
+      renderPhotos(data.photos || []);
+      allChecks().forEach((c,i) => c.checked = !!(data.checks || [])[i]);
+      updateProgress();
+    }
+
+
+    function getPhotos(){
+      return Array.from(document.querySelectorAll('#photoGrid .photo-card')).map(card => ({
+        src: card.querySelector('img').src,
+        note: card.querySelector('textarea').value || ''
+      }));
+    }
+
+    function renderPhotos(photos){
+      const grid = document.getElementById('photoGrid');
+      grid.innerHTML = '';
+      photos.forEach(photo => addPhotoCard(photo.src, photo.note));
+    }
+
+    function addPhotoCard(src, note=''){
+      const grid = document.getElementById('photoGrid');
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+      card.innerHTML = `<img alt="清掃写真"><textarea placeholder="例：浴室清掃後 / 冷蔵庫内OK"></textarea><button type="button">この写真を削除</button>`;
+      card.querySelector('img').src = src;
+      card.querySelector('textarea').value = note;
+      card.querySelector('textarea').addEventListener('input', () => saveData(false));
+      card.querySelector('button').addEventListener('click', () => {
+        card.remove();
+        saveData(false);
+      });
+      grid.appendChild(card);
+    }
+
+    function resizeImage(file, callback){
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1100;
+          let w = img.width, h = img.height;
+          if(w > h && w > max){ h = Math.round(h * max / w); w = max; }
+          else if(h >= w && h > max){ w = Math.round(w * max / h); h = max; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotos(files){
+      Array.from(files || []).forEach(file => {
+        if(!file.type.startsWith('image/')) return;
+        resizeImage(file, src => {
+          addPhotoCard(src);
+          saveData(false);
+        });
+      });
+    }
+
+    function clearPhotos(){
+      if(!confirm('写真を全部削除しますか？')) return;
+      document.getElementById('photoGrid').innerHTML = '';
+      saveData(false);
+    }
+
+    function resetChecks(){
+      if(!confirm('チェック状態をリセットしますか？')) return;
+      allChecks().forEach(c => c.checked = false);
+      updateProgress();
+    }
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(c => c.addEventListener('change', updateProgress));
+    ['date','room','staff','type','memo'].forEach(id => document.getElementById(id).addEventListener('input', () => saveData(false)));
+    document.getElementById('photoInput').addEventListener('change', e => { handlePhotos(e.target.files); e.target.value = ''; });
+    document.getElementById('date').valueAsDate = new Date();
+    loadData();
+    updateProgress();
+  </script>
+</body>
+</html>
